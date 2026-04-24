@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Commercial Invoice | GlobalVertical</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --ink-black: #1a1a1a;
+      --navy-deep: #0a2133;
+      --navy: #0f3654;
+      --navy-light: #1c4b6e;
+      --steel: #3a5068;
+      --accent-gold: #b49450;
+      --accent-gold-bright: #d4af37;
+      --bg-paper: #fbfaf6;
+      --bg-warm: #f7f5ef;
+      --white: #ffffff;
+      --border-light: #d9d4c5;
+      --border-medium: #c0b9a5;
+      --text-primary: #1c1c1c;
+      --text-secondary: #4a4a4a;
+      --text-muted: #6b6b66;
+      --success: #2d6a4f;
+      --danger: #a13d3d;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.08);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --font-serif: 'Georgia', 'Times New Roman', '宋体', 'SimSun', 'Noto Serif SC', serif;
+      --font-sans: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      --font-mono: 'SF Mono', 'Consolas', 'Menlo', 'Monaco', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #e8e5de;
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ========== TOP BAR / HEADER ========== */
+    .app-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: #fffffffa;
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: default;
+      user-select: none;
+    }
+    .brand svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      letter-spacing: 0.4px;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .brand-text span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      font-family: var(--font-sans);
+      letter-spacing: 0.2px;
+      text-decoration: none;
+      background: var(--white);
+      color: var(--steel);
+      border-color: #cfcbbd;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn:hover {
+      background: #fafaf7;
+      border-color: #b7af98;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .btn-primary:hover {
+      background: #0f3250;
+      border-color: #0a2438;
+    }
+    .btn-accent {
+      background: var(--accent-gold);
+      color: #fff;
+      border-color: var(--accent-gold);
+    }
+    .btn-accent:hover {
+      background: #a3833e;
+      border-color: #8e7035;
+    }
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #dba8a8;
+    }
+    .btn-danger:hover {
+      background: #fff5f5;
+      border-color: var(--danger);
+    }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.73rem;
+      border-radius: 3px;
+    }
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      border-radius: 3px;
+    }
+
+    /* ========== TAB NAVIGATION ========== */
+    .tab-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding: 0 20px;
+      position: sticky;
+      top: 76px;
+      z-index: 110;
+      box-shadow: var(--shadow-sm);
+      gap: 2px;
+    }
+    .tab {
+      flex-shrink: 0;
+      padding: 14px 22px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      transition: all 0.25s;
+      position: relative;
+      top: 1px;
+      font-family: var(--font-sans);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab:hover {
+      color: var(--navy);
+      background: #fbfbf9;
+    }
+    .tab.active {
+      color: var(--navy-deep);
+      border-bottom-color: var(--accent-gold);
+      background: #fdfdfc;
+    }
+    .tab-badge {
+      font-size: 0.65rem;
+      background: #e7e3d9;
+      color: #555;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+    .tab.active .tab-badge {
+      background: var(--accent-gold);
+      color: #fff;
+    }
+
+    /* ========== MAIN LAYOUT ========== */
+    .main-content {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 24px auto 50px;
+      padding: 0 16px;
+    }
+    .invoice-sheet {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 40px 44px 44px;
+      position: relative;
+      background-image: radial-gradient(circle at 20% 10%, rgba(180, 148, 80, 0.02) 0%, transparent 40%);
+    }
+
+    /* ========== INVOICE HEADER ========== */
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .invoice-title-section h2 {
+      font-family: var(--font-serif);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin: 0 0 4px;
+    }
+    .invoice-title-section .website {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+    .invoice-title-section .website a {
+      color: var(--steel);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--border-medium);
+    }
+    .invoice-meta {
+      text-align: right;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .meta-label {
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+    }
+    .meta-row input {
+      border: 1px solid var(--border-light);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 180px;
+      font-family: var(--font-sans);
+      background: #fcfcf9;
+      transition: all 0.2s;
+      color: var(--text-primary);
+    }
+    .meta-row input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(180, 148, 80, 0.08);
+    }
+
+    /* ========== PARTIES GRID ========== */
+    .parties-grid {
+      display: flex;
+      gap: 28px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .party-card {
+      flex: 1;
+      min-width: 260px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 20px 20px 16px;
+      background: #fdfdfb;
+      box-shadow: var(--shadow-sm);
+    }
+    .party-card h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--navy);
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2ddd1;
+      padding-bottom: 8px;
+      font-weight: 700;
+    }
+    .field-line {
+      display: flex;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .field-line .key {
+      font-weight: 700;
+      color: var(--steel);
+      white-space: nowrap;
+      min-width: 60px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+    .field-line .value {
+      color: var(--text-primary);
+      flex: 1;
+      outline: none;
+      padding: 2px 5px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      word-break: break-word;
+      background: transparent;
+    }
+    .field-line .value:hover {
+      background: #fffef9;
+      border-color: #ddd6c4;
+    }
+    .field-line .value:focus {
+      background: #fff;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(180, 148, 80, 0.06);
+    }
+
+    /* ========== TABLE ========== */
+    .table-wrapper {
+      margin: 20px 0 14px;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .invoice-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 980px;
+      table-layout: auto;
+    }
+    .invoice-table thead th {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 8px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+    }
+    .invoice-table thead th:last-child {
+      border-right: none;
+    }
+    .invoice-table tbody td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #e9e4d9;
+      text-align: center;
+      vertical-align: middle;
+      background: #fff;
+    }
+    .invoice-table tbody tr:nth-child(even) td {
+      background: #fdfdfa;
+    }
+    .invoice-table input {
+      width: 100%;
+      border: 1px solid #e3dfd4;
+      padding: 8px 6px;
+      border-radius: 3px;
+      font-size: 0.8rem;
+      text-align: center;
+      font-family: var(--font-sans);
+      background: #fefefc;
+      transition: all 0.2s;
+      color: var(--text-primary);
+    }
+    .invoice-table input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(180, 148, 80, 0.07);
+    }
+    .invoice-table input.amount-input {
+      font-weight: 700;
+      color: var(--navy-deep);
+      font-family: var(--font-mono);
+      background: #f6f5ef;
+    }
+    .invoice-table input.unit-input {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--steel);
+    }
+    .total-footer td {
+      font-weight: 800;
+      background: #f4f1e8 !important;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      border-top: 2px solid var(--navy);
+      border-bottom: none;
+      padding: 12px 6px;
+    }
+    .total-amount {
+      font-family: var(--font-mono);
+      color: var(--navy-deep);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .table-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* ========== FOOTER DETAILS ========== */
+    .info-footer {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+      font-size: 0.85rem;
+      align-items: center;
+      padding: 14px 0;
+      border-top: 1px dashed var(--border-light);
+      border-bottom: 1px dashed var(--border-light);
+    }
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-item .label {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .info-item input {
+      border: 1px solid var(--border-light);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-family: var(--font-sans);
+      background: #fcfcf9;
+      width: 200px;
+    }
+    .info-item input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      background: #fff;
+    }
+    .signature-block {
+      margin-left: auto;
+      text-align: center;
+      min-width: 180px;
+    }
+    .sig-line {
+      border-bottom: 1.5px solid #555;
+      margin-bottom: 6px;
+      padding-top: 32px;
+    }
+    .sig-caption {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #777;
+      font-weight: 600;
+    }
+
+    /* ========== REMARKS – 发光醒目设计 ========== */
+    .remarks-heading {
+      font-weight: 800;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: var(--accent-gold);
+      margin-top: 24px;
+      margin-bottom: 12px;
+      text-shadow: 0 0 12px rgba(180, 148, 80, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .remarks-heading::before {
+      content: "✦";
+      font-size: 1.4rem;
+      color: var(--accent-gold-bright);
+      text-shadow: 0 0 14px var(--accent-gold);
+    }
+    .remarks-card {
+      border: 2px solid var(--accent-gold);
+      border-radius: var(--radius-sm);
+      padding: 28px 30px;
+      background: linear-gradient(145deg, #fffef7 0%, #f9f6ec 100%);
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+      line-height: 2.1;
+      white-space: pre-wrap;
+      outline: none;
+      color: var(--navy-deep);
+      font-weight: 700;
+      font-family: var(--font-sans);
+      min-height: 170px;
+      text-shadow: 0 0 15px rgba(180, 148, 80, 0.4), 0 0 5px rgba(180, 148, 80, 0.2);
+      box-shadow: 0 0 25px rgba(180, 148, 80, 0.25), inset 0 1px 8px rgba(180, 148, 80, 0.06);
+      transition: all 0.25s ease;
+      letter-spacing: 0.2px;
+    }
+    .remarks-card:hover {
+      box-shadow: 0 0 38px rgba(180, 148, 80, 0.4), inset 0 1px 10px rgba(180, 148, 80, 0.12);
+      border-color: var(--accent-gold-bright);
+    }
+    .remarks-card:focus {
+      background: #fffef9;
+      border-color: var(--accent-gold-bright);
+      box-shadow: 0 0 40px rgba(180, 148, 80, 0.35), 0 0 0 6px rgba(180, 148, 80, 0.08);
+    }
+
+    /* ========== TOAST ========== */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: #2c2c2c;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(-15px);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      max-width: 450px;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast.success {
+      background: var(--success);
+    }
+    .toast.error {
+      background: var(--danger);
+    }
+
+    /* ========== PRINT / PDF ========== */
+    @media print {
+      body {
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .app-header, .tab-bar, .toolbar, .btn, .table-toolbar, .toast {
+        display: none !important;
+      }
+      .main-content {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .invoice-sheet {
+        box-shadow: none;
+        border: none;
+        padding: 10px 0;
+        border-radius: 0;
+        background: #fff;
+      }
+      .remarks-card {
+        border: 1.5px solid #b49450 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        background: #fffef7 !important;
+        font-weight: 700 !important;
+      }
+      .total-amount {
+        font-weight: 800 !important;
+      }
+      .invoice-table thead th {
+        background: var(--navy) !important;
+        color: #fff !important;
+      }
+      @page {
+        margin: 10mm;
+        size: A4;
+      }
+    }
+    /* Responsive */
+    @media (max-width: 768px) {
+      .invoice-sheet {
+        padding: 20px 14px;
+      }
+      .parties-grid {
+        flex-direction: column;
+      }
+      .tab {
+        padding: 10px 12px;
+        font-size: 0.73rem;
+      }
+      .invoice-title-section h2 {
+        font-size: 1.6rem;
+      }
+      .remarks-card {
+        font-size: 1rem;
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== HEADER ========== -->
+  <header class="app-header">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#0a2133" stroke-width="4.5"/>
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#b49450" stroke-width="1.2" stroke-dasharray="6,3"/>
+        <text x="50" y="40" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="26" fill="#0a2133" letter-spacing="1">GV</text>
+        <text x="50" y="63" text-anchor="middle" font-family="'Segoe UI',sans-serif" font-weight="600" font-size="8" fill="#b49450" letter-spacing="3">GLOBAL</text>
+        <circle cx="18" cy="20" r="2.2" fill="#b49450" opacity="0.7"/>
+        <circle cx="80" cy="78" r="1.8" fill="#b49450" opacity="0.5"/>
+      </svg>
+      <div class="brand-text">
+        <h1>GlobalVertical</h1>
+        <span>TRADE & LOGISTICS</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="saveCurrentTab()" title="备份当前界面">💾 备份</button>
+      <button class="btn" onclick="restoreCurrentTab()" title="恢复备份">📥 恢复</button>
+      <button class="btn" onclick="exportJSON()" title="导出JSON">📤 导出</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()" title="导入JSON">📥 导入</button>
+      <button class="btn btn-accent" onclick="exportPDF()" title="导出PDF">📄 导出PDF</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </header>
+
+  <!-- ========== TAB BAR ========== -->
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab active" data-tab="0" onclick="switchTab(0)">💵 美元账户 <span class="tab-badge">USD</span></button>
+    <button class="tab" data-tab="1" onclick="switchTab(1)">🇦🇺 澳元账户 <span class="tab-badge">AUD</span></button>
+    <button class="tab" data-tab="2" onclick="switchTab(2)">🇨🇳 人民币账户 <span class="tab-badge">CNY</span></button>
+    <button class="tab" data-tab="3" onclick="switchTab(3)">💬 微信收款 <span class="tab-badge">WeChat</span></button>
+    <button class="tab" data-tab="4" onclick="switchTab(4)">💳 支付宝收款 <span class="tab-badge">Alipay</span></button>
+  </nav>
+
+  <!-- ========== MAIN INVOICE ========== -->
+  <div class="main-content">
+    <div class="invoice-sheet" id="invoiceSheet">
+
+      <!-- Invoice Header -->
+      <div class="invoice-header">
+        <div class="invoice-title-section">
+          <h2>Commercial Invoice</h2>
+          <div class="website"><a href="https://global-vertical.com/" target="_blank" rel="noopener">global-vertical.com</a></div>
+        </div>
+        <div class="invoice-meta">
+          <div class="meta-row">
+            <span class="meta-label">Invoice No.</span>
+            <input type="text" id="invoiceNo" placeholder="INV-2024-001">
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Date</span>
+            <input type="date" id="invoiceDate">
+          </div>
+        </div>
+      </div>
+
+      <!-- Parties -->
+      <div class="parties-grid">
+        <div class="party-card" id="shipperCard">
+          <h4>📦 Shipper / Exporter</h4>
+          <div class="field-line"><span class="key">Company</span><span class="value" contenteditable="true" data-field="shipperCompany">GlobalVertical</span></div>
+          <div class="field-line"><span class="key">Address</span><span class="value" contenteditable="true" data-field="shipperAddr">704, Building 7, No.37 Qiaotang Road, Fuhai Street, Bao'an, Shenzhen, China</span></div>
+          <div class="field-line"><span class="key">Attn</span><span class="value" contenteditable="true" data-field="shipperAttn">Raymond &amp; Maggie</span></div>
+          <div class="field-line"><span class="key">Tel</span><span class="value" contenteditable="true" data-field="shipperTel">+86 18664051817</span></div>
+          <div class="field-line"><span class="key">Email</span><span class="value" contenteditable="true" data-field="shipperEmail">services@global-vertical.com</span></div>
+        </div>
+        <div class="party-card" id="consigneeCard">
+          <h4>📋 Consignee / Importer</h4>
+          <div class="field-line"><span class="key">Company</span><span class="value" contenteditable="true" data-field="consigneeCompany">[Consignee Company]</span></div>
+          <div class="field-line"><span class="key">Address</span><span class="value" contenteditable="true" data-field="consigneeAddr">[Consignee Address]</span></div>
+          <div class="field-line"><span class="key">Attn</span><span class="value" contenteditable="true" data-field="consigneeAttn">[Contact Person]</span></div>
+          <div class="field-line"><span class="key">Tel</span><span class="value" contenteditable="true" data-field="consigneeTel">[Phone]</span></div>
+          <div class="field-line"><span class="key">Email</span><span class="value" contenteditable="true" data-field="consigneeEmail">[Email]</span></div>
+        </div>
+      </div>
+
+      <!-- Product Table -->
+      <div class="table-wrapper">
+        <table class="invoice-table" id="productTable">
+          <thead>
+            <tr>
+              <th style="width:6%">Pkgs</th>
+              <th style="width:18%">Description</th>
+              <th style="width:4%"></th>
+              <th style="width:4%"></th>
+              <th style="width:10%">Shipping</th>
+              <th style="width:12%">Dim / Weight</th>
+              <th style="width:10%">Chg. Weight</th>
+              <th style="width:9%">Destination</th>
+              <th style="width:9%">Unit Price (AUD)</th>
+              <th style="width:10%">Amount (AUD)</th>
+              <th style="width:5%"></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot>
+            <tr class="total-footer">
+              <td colspan="9" style="text-align:right;padding-right:16px;">TOTAL INVOICE VALUE</td>
+              <td><span class="total-amount" id="totalDisplay">0.00</span></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="table-toolbar">
+        <button class="btn btn-sm" onclick="addRow()">＋ 添加行</button>
+        <button class="btn btn-sm btn-danger" onclick="removeLastRow()">－ 删除最后行</button>
+        <span style="font-size:0.73rem;color:#888;margin-left:8px;">金额自动计算：单价 × 数量</span>
+      </div>
+
+      <!-- Origin / Payment / Signature -->
+      <div class="info-footer">
+        <div class="info-item">
+          <span class="label">Origin</span>
+          <input type="text" id="originInput" value="Made in China">
+        </div>
+        <div class="info-item">
+          <span class="label">Payment</span>
+          <input type="text" id="paymentInput" value="Bank Transfer">
+        </div>
+        <div class="signature-block">
+          <div class="sig-line"></div>
+          <div class="sig-caption">Authorized Signature</div>
+        </div>
+      </div>
+
+      <!-- Remarks 醒目设计 -->
+      <div class="remarks-heading">✦ Bank Information / Remarks</div>
+      <div class="remarks-card" id="remarksBox" contenteditable="true"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function() {
+      const NUM_TABS = 5;
+      const STORAGE_KEY = 'pi_invoice_v2_tab_';
+
+      const DEFAULT_REMARKS = [
+        `US Dollar Bank Account Information\nCompany Name: CHANGSHA ZAOYI IMPORTING EXPORTING CO.LTD\nAccount: 431302888293000000451\nBank: BANK OF COMMUNICATIONS HUNAN BRANCH\nSwift: COMMCNSHCSA\nCNAPS: 301551000018`,
+        `Australian Dollar Bank Account Information\nCompany Name: CHANGSHA ZAOYI IMPORTING EXPORTING CO.LTD\nAccount: 431302888293000000451\nBank: BANK OF COMMUNICATIONS HUNAN BRANCH\nSwift: COMMCNSHCSA\nCNAPS: 301551000018`,
+        `人民币账户\n公司名称: 长沙造谊进出口贸易有限公司\n纳税人识别号: 91430105MA4L18LP9E\n地址: 长沙市开福区通泰街街道中山路589号开福万达广场B区13012\n开户行: 交通银行科大支行\n账号: 431899991010004221226\n备注: 报关费/运费需注明`,
+        `微信收款\n手机号: 17352851425\n微信: 17352851425`,
+        `支付宝收款\n手机号: 17352851425\n支付宝账号: zhuyao`
+      ];
+
+      function defaultRow() {
+        return { packages:'', description:'', colC:'', colD:'', shipping:'', dimWeight:'', chargeableWT:'', destination:'', unitPrice:'', amount:'' };
+      }
+
+      function defaultData(tabIdx) {
+        return {
+          invoiceNo: '',
+          invoiceDate: '',
+          shipperCompany: 'GlobalVertical',
+          shipperAddr: '704, Building 7, No.37 Qiaotang Road, Fuhai Street, Bao\'an, Shenzhen, China',
+          shipperAttn: 'Raymond & Maggie',
+          shipperTel: '+86 18664051817',
+          shipperEmail: 'services@global-vertical.com',
+          consigneeCompany: '',
+          consigneeAddr: '',
+          consigneeAttn: '',
+          consigneeTel: '',
+          consigneeEmail: '',
+          productRows: [defaultRow(), defaultRow(), defaultRow()],
+          origin: 'Made in China',
+          paymentMethod: 'Bank Transfer',
+          remarks: DEFAULT_REMARKS[tabIdx] || '',
+        };
+      }
+
+      let tabData = [];
+      let currentTab = 0;
+
+      function loadAll() {
+        tabData = [];
+        for (let i=0; i<NUM_TABS; i++) {
+          const saved = localStorage.getItem(STORAGE_KEY + i);
+          if (saved) {
+            try {
+              const parsed = JSON.parse(saved);
+              const base = defaultData(i);
+              const merged = Object.assign({}, base, parsed);
+              if (!Array.isArray(merged.productRows) || merged.productRows.length===0) {
+                merged.productRows = [defaultRow(), defaultRow(), defaultRow()];
+              }
+              merged.productRows = merged.productRows.map(r => Object.assign({}, defaultRow(), r));
+              merged.remarks = merged.remarks || DEFAULT_REMARKS[i];
+              tabData.push(merged);
+            } catch(e) { tabData.push(defaultData(i)); }
+          } else {
+            tabData.push(defaultData(i));
+          }
+        }
+      }
+
+      loadAll();
+
+      const invoiceNoEl = document.getElementById('invoiceNo');
+      const invoiceDateEl = document.getElementById('invoiceDate');
+      const tableBody = document.getElementById('tableBody');
+      const totalDisplay = document.getElementById('totalDisplay');
+      const remarksBox = document.getElementById('remarksBox');
+      const originInput = document.getElementById('originInput');
+      const paymentInput = document.getElementById('paymentInput');
+      const toastEl = document.getElementById('toast');
+      const shipperValues = document.querySelectorAll('#shipperCard .value');
+      const consigneeValues = document.querySelectorAll('#consigneeCard .value');
+
+      function showToast(msg, type='') {
+        clearTimeout(window.toastTimer);
+        toastEl.textContent = msg;
+        toastEl.className = 'toast '+type+' show';
+        window.toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 2200);
+      }
+
+      function gatherData() {
+        const d = tabData[currentTab];
+        d.invoiceNo = invoiceNoEl.value;
+        d.invoiceDate = invoiceDateEl.value;
+        d.origin = originInput.value;
+        d.paymentMethod = paymentInput.value;
+        d.remarks = remarksBox.innerText || '';
+        const sKeys = ['shipperCompany','shipperAddr','shipperAttn','shipperTel','shipperEmail'];
+        shipperValues.forEach((el,i) => { if(sKeys[i]) d[sKeys[i]] = el.innerText; });
+        const cKeys = ['consigneeCompany','consigneeAddr','consigneeAttn','consigneeTel','consigneeEmail'];
+        consigneeValues.forEach((el,i) => { if(cKeys[i]) d[cKeys[i]] = el.innerText; });
+        tableBody.querySelectorAll('input').forEach(inp => {
+          const r = parseInt(inp.dataset.row);
+          const f = inp.dataset.field;
+          if (!isNaN(r) && f && d.productRows[r]) d.productRows[r][f] = inp.value;
+        });
+      }
+
+      function pushData() {
+        const d = tabData[currentTab];
+        invoiceNoEl.value = d.invoiceNo || '';
+        invoiceDateEl.value = d.invoiceDate || '';
+        originInput.value = d.origin || 'Made in China';
+        paymentInput.value = d.paymentMethod || 'Bank Transfer';
+        remarksBox.innerText = d.remarks || '';
+        const sKeys = ['shipperCompany','shipperAddr','shipperAttn','shipperTel','shipperEmail'];
+        shipperValues.forEach((el,i) => { if(sKeys[i]) el.innerText = d[sKeys[i]] || ''; });
+        const cKeys = ['consigneeCompany','consigneeAddr','consigneeAttn','consigneeTel','consigneeEmail'];
+        consigneeValues.forEach((el,i) => { if(cKeys[i]) el.innerText = d[cKeys[i]] || ''; });
+        renderTable();
+      }
+
+      function renderTable() {
+        const rows = tabData[currentTab].productRows;
+        tableBody.innerHTML = '';
+        rows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><input type="text" value="${esc(row.packages)}" data-row="${idx}" data-field="packages" placeholder="0"></td>
+            <td><input type="text" value="${esc(row.description)}" data-row="${idx}" data-field="description" placeholder="Product"></td>
+            <td><input type="text" value="${esc(row.colC)}" data-row="${idx}" data-field="colC" style="width:40px;"></td>
+            <td><input type="text" value="${esc(row.colD)}" data-row="${idx}" data-field="colD" style="width:40px;"></td>
+            <td><input type="text" value="${esc(row.shipping)}" data-row="${idx}" data-field="shipping" placeholder="Method"></td>
+            <td><input type="text" value="${esc(row.dimWeight)}" data-row="${idx}" data-field="dimWeight"></td>
+            <td><input type="text" value="${esc(row.chargeableWT)}" data-row="${idx}" data-field="chargeableWT"></td>
+            <td><input type="text" value="${esc(row.destination)}" data-row="${idx}" data-field="destination"></td>
+            <td><input type="number" step="0.01" value="${esc(row.unitPrice)}" data-row="${idx}" data-field="unitPrice" class="unit-input" oninput="autoCalc(${idx})"></td>
+            <td><input type="number" step="0.01" value="${esc(row.amount)}" data-row="${idx}" data-field="amount" class="amount-input" oninput="updateTotal()"></td>
+            <td><button class="btn btn-xs btn-danger" onclick="deleteRow(${idx})">✕</button></td>
+          `;
+          tableBody.appendChild(tr);
+        });
+        tableBody.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('blur', () => { gatherData(); saveCurrent(); });
+        });
+        updateTotal();
+      }
+
+      function esc(s) { return s ? String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : ''; }
+
+      window.autoCalc = function(idx) {
+        const rows = tabData[currentTab].productRows;
+        if (!rows[idx]) return;
+        const pkg = parseFloat(rows[idx].packages) || 0;
+        const unit = parseFloat(rows[idx].unitPrice) || 0;
+        const amountInput = tableBody.querySelector(`input[data-row="${idx}"][data-field="amount"]`);
+        if (pkg && unit && amountInput && !amountInput.dataset.manual) {
+          rows[idx].amount = (pkg * unit).toFixed(2);
+          amountInput.value = rows[idx].amount;
+        }
+        updateTotal();
+        gatherData(); saveCurrent();
+      };
+
+      window.updateTotal = function() {
+        let total = 0;
+        tabData[currentTab].productRows.forEach(r => { total += parseFloat(r.amount) || 0; });
+        totalDisplay.textContent = total.toFixed(2);
+      };
+
+      window.addRow = function() {
+        tabData[currentTab].productRows.push(defaultRow());
+        renderTable();
+        gatherData(); saveCurrent();
+        showToast('已添加产品行','success');
+      };
+      window.deleteRow = function(idx) {
+        if (tabData[currentTab].productRows.length <= 1) { showToast('至少保留一行','error'); return; }
+        tabData[currentTab].productRows.splice(idx,1);
+        renderTable();
+        gatherData(); saveCurrent();
+        showToast('已删除行','success');
+      };
+      window.removeLastRow = function() {
+        if (tabData[currentTab].productRows.length <= 1) { showToast('至少保留一行','error'); return; }
+        tabData[currentTab].productRows.pop();
+        renderTable();
+        gatherData(); saveCurrent();
+        showToast('已删除最后一行','success');
+      };
+
+      function saveCurrent() {
+        gatherData();
+        localStorage.setItem(STORAGE_KEY + currentTab, JSON.stringify(tabData[currentTab]));
+      }
+      window.saveCurrentTab = function() { saveCurrent(); showToast('数据已备份','success'); };
+      window.restoreCurrentTab = function() {
+        const saved = localStorage.getItem(STORAGE_KEY + currentTab);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            tabData[currentTab] = Object.assign({}, defaultData(currentTab), parsed);
+            tabData[currentTab].productRows = tabData[currentTab].productRows.map(r => Object.assign({}, defaultRow(), r));
+            pushData();
+            showToast('备份已恢复','success');
+          } catch(e) { showToast('恢复失败','error'); }
+        } else { showToast('无备份数据','error'); }
+      };
+
+      window.exportJSON = function() {
+        gatherData();
+        const blob = new Blob([JSON.stringify({tab:currentTab,data:tabData[currentTab]},null,2)], {type:'application/json'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `PI_Invoice_tab${currentTab}.json`; a.click();
+        showToast('JSON已导出','success');
+      };
+      window.importJSON = function(e) {
+        const file = e.target.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const obj = JSON.parse(ev.target.result);
+            if (obj.data) {
+              tabData[currentTab] = Object.assign({}, defaultData(currentTab), obj.data);
+              tabData[currentTab].productRows = tabData[currentTab].productRows.map(r => Object.assign({}, defaultRow(), r));
+              pushData(); saveCurrent(); showToast('JSON导入成功','success');
+            }
+          } catch(ex) { showToast('导入失败','error'); }
+        };
+        reader.readAsText(file); e.target.value = '';
+      };
+
+      window.switchTab = function(idx) {
+        if (idx === currentTab) return;
+        gatherData(); saveCurrent();
+        currentTab = idx;
+        pushData();
+        document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+      };
+
+      // ========== 优化后的PDF导出 ==========
+      window.exportPDF = function() {
+        gatherData(); saveCurrent();
+        const sheet = document.getElementById('invoiceSheet');
+        const clone = sheet.cloneNode(true);
+
+        // 停止编辑状态
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.setAttribute('contenteditable','false'));
+
+        // 替换所有input为span，保留样式并加粗金额/备注
+        clone.querySelectorAll('input').forEach(inp => {
+          const span = document.createElement('span');
+          span.textContent = inp.value;
+          span.style.cssText = inp.style.cssText;
+          span.style.border = 'none';
+          span.style.background = 'transparent';
+          span.style.display = 'inline-block';
+          span.style.width = '100%';
+          span.style.textAlign = 'center';
+          // 根据class添加加粗
+          if (inp.classList.contains('amount-input')) {
+            span.style.fontWeight = '800';
+            span.style.fontFamily = 'var(--font-mono)';
+          } else if (inp.classList.contains('unit-input')) {
+            span.style.fontWeight = '500';
+            span.style.fontFamily = 'var(--font-mono)';
+          } else {
+            span.style.fontWeight = '400';
+          }
+          inp.parentNode.replaceChild(span, inp);
+        });
+
+        // 移除所有按钮
+        clone.querySelectorAll('button').forEach(b => b.remove());
+
+        // 强化总金额加粗
+        const totalSpan = clone.querySelector('.total-amount');
+        if (totalSpan) {
+          totalSpan.style.fontWeight = '800';
+          totalSpan.style.fontSize = '1.2rem';
+        }
+
+        // 强化备注区域加粗
+        const remarksCard = clone.querySelector('.remarks-card');
+        if (remarksCard) {
+          remarksCard.style.fontWeight = '700';
+          remarksCard.style.fontSize = '1.15rem';
+        }
+
+        // 创建包含Logo的PDF包装器
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'background:#fff;padding:16px;';
+        wrapper.innerHTML = `
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;border-bottom:2px solid #0a2133;padding-bottom:12px;">
+            <svg width="44" height="44" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="#0a2133" stroke-width="4"/>
+              <circle cx="50" cy="50" r="30" fill="none" stroke="#b49450" stroke-width="1.2" stroke-dasharray="6,3"/>
+              <text x="50" y="40" text-anchor="middle" font-family="Georgia" font-weight="800" font-size="24" fill="#0a2133">GV</text>
+            </svg>
+            <div>
+              <div style="font-size:1.4rem;font-weight:700;color:#0a2133;">GlobalVertical</div>
+              <div style="font-size:0.7rem;color:#666;letter-spacing:1.5px;">TRADE & LOGISTICS</div>
+            </div>
+          </div>`;
+        wrapper.appendChild(clone);
+
+        html2pdf().set({
+          margin: [6,6,6,6],
+          filename: `PI_Invoice_${['USD','AUD','CNY','WeChat','Alipay'][currentTab]}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2.5, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        }).from(wrapper).save().then(() => {
+          showToast('📄 PDF已导出，包含完整信息与加粗样式','success');
+        }).catch(() => {
+          showToast('❌ 导出失败，请重试','error');
+        });
+      };
+
+      // 自动保存监听
+      [invoiceNoEl,invoiceDateEl,originInput,paymentInput,remarksBox].forEach(el => el.addEventListener('input', saveCurrent));
+      shipperValues.forEach(el => el.addEventListener('input', saveCurrent));
+      consigneeValues.forEach(el => el.addEventListener('input', saveCurrent));
+      document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey) && e.key==='s') { e.preventDefault(); saveCurrent(); showToast('已保存','success'); } });
+
+      pushData();
+      document.querySelector('.tab[data-tab="0"]').classList.add('active');
+    })();
+  </script>
+</body>
+</html>
